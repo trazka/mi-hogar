@@ -1,10 +1,10 @@
-<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mi Hogar</title>
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Mi Hogar</title><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./small.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#285742">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f5;color:#213f34;font:15px Arial,sans-serif}header{background:white;border-bottom:1px solid #e5e5dd}main,nav{width:min(1120px,92%);margin:auto}nav,button,.row,.head,.actions{display:flex;align-items:center;gap:10px}nav{height:80px}strong,h1,h2{font-family:Georgia,serif}strong{font-size:26px;margin-right:auto}button,input,select{font:inherit;color:inherit;border:0;background:none;border-radius:12px;padding:11px;cursor:pointer}button{font-size:14px;font-weight:600;justify-content:center}button:hover,.active{background:#e6eee4}.primary{background:#285742;color:white;padding:13px 20px}.primary:hover{background:#38735a}svg{width:20px;height:20px;flex:none}.logo{background:#285742;color:white;border-radius:13px;padding:9px;width:42px;height:42px}.hero{margin:32px 0 24px;background:#e6edde;border-radius:24px;position:relative;overflow:hidden;padding:42px}.art{position:absolute;right:0;bottom:0;width:54%;height:auto}.intro{position:relative;pointer-events:none}.intro button{pointer-events:auto}small,p{color:#67766d}small{display:block;font-size:13px;line-height:1.65}.date{font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;font-size:11px}h1{font-size:46px;margin:12px 0 6px;letter-spacing:-1.5px}p{margin:0 0 24px;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}article,dialog{background:white;border:1px solid #e7e6de;border-radius:20px;padding:22px;box-shadow:0 4px 12px #302e1405;color:inherit}.head{margin-bottom:14px}.head button:last-child,.actions{margin-left:auto}h2{margin:0;font-size:22px}.tile{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:#e4efdf;color:#427351}.t1{background:#ffebd9;color:#b95a32}.t2{background:#e3edf4;color:#457591}.row{border-top:1px solid #eeeee7;padding:14px 0;min-height:74px}.name{display:block;text-align:left;padding:0;font-size:15px;overflow-wrap:anywhere;min-width:0}.name:hover{background:none;text-decoration:underline}.name small{font-weight:400}.actions button,.check{border:1px solid #dce2da;padding:6px;border-radius:50%;width:30px;height:30px;flex:none}.check{width:21px;height:21px;border-radius:7px}.tag{font-size:12px;background:#fff1dc;color:#945514;border-radius:9px;padding:6px 9px;white-space:nowrap}.red{color:#af4932;background:#fce7df}.green{background:#eaf3e7;color:#376149}.link{width:100%;background:#f5f7f2;margin-top:12px}footer{display:flex;justify-content:center;margin:22px;color:#69776d}dialog{width:min(420px,95%)}dialog::backdrop{background:#132a2366}label{display:block;margin:14px 0;font-size:14px}input,select{display:block;width:100%;border:1px solid #ccd7ce;margin-top:6px}form>button{width:100%}button:disabled{opacity:.4}#msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#234b39;color:white;border-radius:14px;padding:14px;z-index:3}#msg:empty{display:none}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}nav{height:auto;flex-wrap:wrap;gap:2px;padding:12px 0}nav button{padding:10px 7px}nav strong{width:80%}.hero{padding:25px}.art{width:48%}h1{font-size:36px}}
 @media(max-width:700px){nav button{flex:1;flex-direction:column;font-size:11px;padding:9px 1px;gap:5px}.hero{margin:16px 0;padding:22px 20px 105px}.art{width:76%}.intro p{font-size:14px;margin-bottom:15px}article{padding:16px}h2{font-size:20px}.head{gap:6px}.tile{width:34px;height:34px}.grid{gap:14px}}
 </style>
-<header><nav></nav></header><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
+<header><nav></nav></header><small id="offlineStatus" role="status" style="text-align:center;margin-top:8px">Preparando el acceso sin internet…</small><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
 <script>
 const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v13H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v16','M5 12l5 5L20 6']
 const icon=(i,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
@@ -97,5 +97,17 @@ dlg.innerHTML=`<form><div class=head><h2>${titles[k]}</h2><button type=button on
 $('form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));v.name=v.name.trim();if(!v.name)return;for(let key of ['q','min','freq'])if(key in v)v[key]=Number(v[key]);let item={...x,...v,demo:false,k,d:v.d||''};if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
 render()
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
+async function offlineStatus(){
+ const status=$('#offlineStatus')
+ try{
+  await navigator.serviceWorker.register('./sw.js')
+  await navigator.serviceWorker.ready
+  const cache=await caches.open('mi-hogar-v3')
+  if(!await cache.match(new URL('./',location.href).href))throw Error()
+  status.textContent='✓ Disponible sin internet'
+ }catch{
+  status.textContent='Sin copia local confirmada. Abre en Safari con conexión y vuelve a cargar.'
+ }
+}
+offlineStatus()
 </script></html>
