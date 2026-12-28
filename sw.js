@@ -1,6 +1,6 @@
 const root = self.registration.scope
-const nameKey = 'mi-hogar-v3'
-const assets = ['','manifest.webmanifest','small.png','icon.png'].map(path=>root+path)
+const nameKey = 'mi-hogar-v4'
+const assets = ['','manifest.webmanifest','hogar-check.png','small.png','icon.png'].map(path=>root+path)
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache = await caches.open(nameKey)
   await cache.addAll(assets.map(url=>new Request(url,{cache:'reload'})))
