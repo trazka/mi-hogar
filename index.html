@@ -4,7 +4,7 @@
 @media(max-width:1000px){.grid{grid-template-columns:1fr}nav{height:auto;flex-wrap:wrap;gap:2px;padding:12px 0}nav button{padding:10px 7px}nav strong{width:80%}.hero{padding:25px}.art{width:48%}h1{font-size:36px}}
 @media(max-width:700px){nav button{flex:1;flex-direction:column;font-size:11px;padding:9px 1px;gap:5px}.hero{margin:16px 0;padding:22px 20px 105px}.art{width:76%}.intro p{font-size:14px;margin-bottom:15px}article{padding:16px}h2{font-size:20px}.head{gap:6px}.tile{width:34px;height:34px}.grid{gap:14px}}
 </style>
-<header><nav></nav></header><main></main><dialog></dialog><div id=msg role=status></div>
+<header><nav></nav></header><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
 <script>
 const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v13H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v16','M5 12l5 5L20 6']
 const icon=(i,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
@@ -17,8 +17,28 @@ const art=`<svg class="art" viewBox="0 0 600 280" aria-hidden="true">
 const tabs=['Inicio','Despensa','Compras','Mantenimiento','Calendario'],titles=['Despensa','Lista de compras','Mantenimientos'],dlg=$('dialog')
 function date(n=0){let d=new Date;d.setDate(d.getDate()+n);return d.toLocaleDateString('sv-SE')}
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
-let data=JSON.parse(localStorage.hogar||'[]')
-if(!localStorage.mazatlan1){
+let data=[], initialized=false, temporary=false
+function temporaryMode(){
+ temporary=true
+ const notice=$('#warning')
+ notice.hidden=false
+ notice.textContent='Modo temporal. No se pudo acceder a tus datos. Los cambios se perderán al cerrar o recargar. Prueba a abrir el enlace en Safari sin borrar los datos del sitio.'
+}
+try{
+ const raw=localStorage.getItem('hogar')
+ const records=raw===null?[]:JSON.parse(raw)
+ if(!Array.isArray(records)||!records.every(r=>r&&typeof r.name==='string'&&[0,1,2].includes(r.k)&&typeof r.d==='string'))throw Error('Formato inválido')
+ initialized=raw!==null&&localStorage.getItem('mazatlan1')==='1'
+ data=records
+}catch(e){temporaryMode()}
+function persist(){
+ if(temporary)return
+ try{
+  localStorage.setItem('hogar',JSON.stringify(data))
+  localStorage.setItem('mazatlan1','1')
+ }catch(e){temporaryMode()}
+}
+if(!initialized){
  const shopping={
  'Agua y básicos':['Agua purificada (garrafón de 20 L)','Tortillas de maíz (kg)','Frijol mayocoba (kg)','Arroz (kg)','Aceite de oliva','Sal yodada','Café','Pan integral','Atún en lata','Tostadas de maíz'],
  'Frutas y verduras':['Tomates','Cebolla blanca','Limón (kg)','Chile serrano','Cilantro (manojo)','Aguacate','Pepino','Plátano (kg)','Papaya'],
@@ -51,11 +71,10 @@ if(!localStorage.mazatlan1){
   else if(!data.some(x=>x.k===0&&x.q&&x.name.toLowerCase()===name.split(' (')[0].toLowerCase()))data.push({k:1,name,group,q:counts[name]||1,d:''})
  }
  for(const [name,place,offset,freq] of tasks)if(!same({name},2))data.push({name,place,k:2,d:date(offset),freq})
- localStorage.hogar=JSON.stringify(data)
- localStorage.mazatlan1='1'
+ persist()
 }
 let page=0,timer
-function save(message){localStorage.hogar=JSON.stringify(data);dlg.close();render();clearTimeout(timer);$('#msg').textContent=message;timer=setTimeout(()=>$('#msg').textContent='',2400)}
+function save(message){persist();dlg.close();render();clearTimeout(timer);$('#msg').textContent=temporary?'Cambio temporal':message;timer=setTimeout(()=>$('#msg').textContent='',2400)}
 function go(p){page=p;render();scrollTo(0,0)}
 function list(k){return data.filter(x=>k===3?x.d&&(x.k===2||x.q):x.k===k).sort((a,b)=>(a.d||'z').localeCompare(b.d||'z'))}
 function row(x,full){let i=data.indexOf(x),delta=(Date.parse(x.d)-Date.parse(date()))/86400000
@@ -78,4 +97,5 @@ dlg.innerHTML=`<form><div class=head><h2>${titles[k]}</h2><button type=button on
 $('form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));v.name=v.name.trim();if(!v.name)return;for(let key of ['q','min','freq'])if(key in v)v[key]=Number(v[key]);let item={...x,...v,demo:false,k,d:v.d||''};if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
 render()
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{})
 </script></html>
