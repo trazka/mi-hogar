@@ -4,7 +4,10 @@ const uid=()=>crypto.randomUUID().replaceAll('-','')
 let family=temporary?null:JSON.parse(localStorage.getItem('family8')||'null')
 let busy=false, conflict=null, action='', revoked=false
 const familyButton=$('#family')
-const statusText=s=>familyButton.textContent='Nuestro hogar · '+s
+const statusText=s=>{
+ familyButton.textContent='Nuestro hogar · '+s
+ document.getElementById('tools').classList.toggle('alert',/Revisar|revocado|Reintentar|Recarga/.test(s))
+}
 function identify(){
  const seen=new Set()
  for(const x of data){
