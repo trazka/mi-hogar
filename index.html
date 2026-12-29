@@ -75,6 +75,13 @@ main>article{margin-top:10px}
 input,select,textarea{font-size:max(16px,1rem);min-width:0;max-width:100%}
 dialog,form,article,.grid>*{min-width:0}
 @media(max-width:355px){nav button:not(.brand){font-size:10px}main>article{padding-inline:9px}.actions{gap:3px}}
+#lens{position:absolute;top:18px;right:max(4%,calc(50% - 560px));background:#eef3ef;border-radius:50%;width:44px;height:44px}
+.dark #lens{background:#243934}
+#finder:not([hidden]){display:flex;align-items:center;gap:5px;margin:auto;padding:0 12px 9px;max-width:720px}
+#homeQuery{margin:0;min-height:44px;cursor:text}
+#matches{margin:10px 4px}
+@media(min-width:1001px){nav{padding-right:60px}}
+@media(max-width:1000px){#lens{right:max(12px,env(safe-area-inset-right,0px));top:7px}}
 </style><script>
 const deviceTheme=matchMedia('(prefers-color-scheme: dark)')
 let choice
@@ -98,7 +105,8 @@ followTheme()
 deviceTheme.addEventListener?.('change',followTheme)
 </script>
 
-<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><button id=family>Nuestro hogar</button><button onclick="importList()">Importar lista</button><button onclick="updates()">Actualizaciones · v18</button><small id="offlineStatus" role="status">Preparando acceso sin internet…</small></section></details><nav></nav></header><script>followTheme()
+<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><button id=family>Nuestro hogar</button><button onclick="importList()">Importar lista</button><button onclick="updates()">Actualizaciones · v19</button><small id="offlineStatus" role="status">Preparando acceso sin internet…</small></section></details><nav></nav><button id="lens" aria-label="Buscar en Mi Hogar" aria-expanded="false" aria-controls="finder" onclick="setSearch($('#finder').hidden)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15L21 21"/></svg></button>
+<div id="finder" hidden><input id="homeQuery" type="search" enterkeyhint="search" placeholder="Buscar en Mi Hogar" aria-label="Buscar por nombre, lugar o notas" autocomplete="off"><button onclick="setSearch(false)">Cerrar</button></div></header><script>followTheme()
 const toolsMenu=document.getElementById('tools')
 document.addEventListener('click',e=>{
  if(!toolsMenu.open)return
@@ -114,7 +122,7 @@ document.addEventListener('keydown',e=>{
 })
 </script><div hidden role=status id=releaseBar style="margin:8px auto;text-align:center;padding:12px;background:#e6eee4"></div><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
 <script>
-const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v15H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v18H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v18','M5 12l5 5L20 6']
+const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v15H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v19H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v19','M5 12l5 5L20 6']
 const icon=(i,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
 const art=`<svg class="art" viewBox="0 0 600 280" aria-hidden="true">
 <defs><g id="tree"><path fill="#78966b" d="M0 0Q-44 0-25-62Q-4-139 20-76Q56 2 0 0"/><path stroke="#405f47" stroke-width="3" fill="none" d="M0 18v-89M0-22l-15-19M0-39l13-16"/></g><g id="win"><rect width="33" height="43" rx="2" fill="#395849"/><path stroke="#f9e6bd" stroke-width="3" d="M16 0v43M0 19h33"/></g></defs>
@@ -403,7 +411,45 @@ document.addEventListener('click',e=>{
 },true)
 let page=0,timer
 function save(message){deleted=null;persist();if(typeof changed==="function")changed(message);dlg.close();render();clearTimeout(timer);$('#msg').textContent=temporary?'Cambio temporal':message;timer=setTimeout(()=>$('#msg').textContent='',2400)}
-function go(p){section=0;page=p;render();scrollTo(0,0)}
+const searchInput=$('#homeQuery')
+function setSearch(open){
+ $('#finder').hidden=!open
+ $('#lens').setAttribute('aria-expanded',String(open))
+ if(open)searchInput.focus()
+ else{
+  searchInput.blur()
+  searchInput.value=''
+  render()
+ }
+}
+function plainText(value){
+ return value.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+}
+function searchResults(){
+ const terms=plainText(searchInput.value.trim()).split(/\s+/)
+ const hits=data.filter(x=>{
+  const text=plainText([x.name,x.place,x.group,x.notes].join(' '))
+  return terms.every(part=>text.includes(part))
+ }).sort((a,b)=>a.name.localeCompare(b.name,'es',{sensitivity:'base'}))
+ const groups=[
+  ['Despensa',0],['Compras',1],['Habituales',4],['Mantenimientos',2],['Inactivos',2,true],['Historial',3]
+ ]
+ if(page>0&&page<4){
+  const index=groups.findIndex(([,k])=>k===page-1)
+  groups.unshift(...groups.splice(index,1))
+ }
+ const count=hits.length
+ return '<small role="status" id="matches">'+(count?count+(count===1?' resultado':' resultados'):'Sin resultados. Prueba con otro nombre.')+'</small>'+groups.map(([label,k,off])=>{
+  const items=hits.filter(x=>x.k===k&&(k!==2||!!x.off===!!off))
+  return items.length?`<article><div class=head><h2>${label}</h2><small>${items.length}</small></div>${items.map(x=>k>2?special(x):row(x,true)).join('')}</article>`:''
+ }).join('')
+}
+searchInput.oninput=()=>{render();scrollTo(0,0)}
+searchInput.onkeydown=e=>{
+ if(e.key==='Escape'){e.preventDefault();setSearch(false)}
+ if(e.key==='Enter')searchInput.blur()
+}
+function go(p){if(!$('#finder').hidden)setSearch(false);section=0;page=p;render();scrollTo(0,0)}
 function list(k){return data.filter(x=>!x.off&&(k===3?x.d&&(x.k===2||(x.k===0&&(x.pending||x.q))):x.k===k)).sort((a,b)=>(a.d||'z').localeCompare(b.d||'z'))}
 function row(x,full){let i=data.indexOf(x),delta=(Date.parse(x.d)-Date.parse(date()))/86400000
 let tag=x.d? `<span class="tag ${delta<=0?'red':delta>5?'green':''}">${delta<0?'Vencido':delta===0?'Hoy':delta===1?'Mañana':delta<=7?'En '+delta+' días':x.d.slice(5).split('-').reverse().join('/')}</span>`:''
@@ -415,6 +461,7 @@ $('nav').innerHTML=`<button class="brand" aria-current="${page===0?'page':'false
  const i=j+1
  return `<button class="${page===i?'active':''}" aria-current="${page===i?'page':'false'}" onclick="go(${i})">${icon(i)}${s}</button>`
 }).join('')
+if(searchInput.value.trim()){$('main').innerHTML=searchResults();return}
 $('main').innerHTML=(page===4?calendar():page>=2?panel(page-1):page?card(page-1):`<section class=hero>${art}<div class=intro><small class=date>Mazatlán · ${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Mi hogar</h1><p>${list(0).filter(x=>(x.q||x.pending)&&x.d&&x.d<=date(5)).length} productos por revisar · ${list(1).length} compras pendientes</p><button class=primary onclick="edit(3)">${icon(6)} Añadir</button></div></section><div class=grid>${[0,1,2].map(card).join('')}</div>`)+(data.some(x=>x.demo)?'<footer><button onclick="if(confirm(\'¿Eliminar los registros de ejemplo, incluidos los editados?\')){const snapshot=JSON.stringify(data);data=data.filter(x=>!x.demo);showUndo(snapshot,\'Ejemplos eliminados\')}">Eliminar datos de ejemplo</button></footer>':'')}
 function same(x,k){return data.find(y=>y.k===k&&y.name.toLowerCase()===x.name.toLowerCase())}
 function low(x){if(x.k===0&&!x.pending&&x.auto!==false&&x.q<=x.min&&!same(x,1)){data.push({k:1,name:x.name,unit:x.unit,place:x.place,group:x.group,q:+(x.min+step(x)-x.q).toFixed(3),d:'',demo:x.demo});return true}}
@@ -445,9 +492,10 @@ if(k===4&&data.some((r,j)=>j!==i&&r.k===4&&r.name.toLowerCase()===item.name.toLo
 if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
 render()
-const version=18
+const version=19
 const rootURL=new URL('./',location.href).href
 const historyNotes=[
+ [19,'Lupa para buscar productos, mantenimientos y trabajos por nombre, ubicación o notas.'],
  [18,'Registra trabajos realizados sin programarlos, con fecha, ubicación, costo y notas.'],
  [17,'Márgenes laterales y campos de edición adaptados al iPhone.'],
  [16,'Menú más estrecho y compacto.'],
