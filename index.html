@@ -47,8 +47,11 @@ header{position:relative}
 #tools{position:absolute;top:18px;left:max(4%,calc(50% - 560px));z-index:2}
 #tools summary{cursor:pointer;list-style:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#eef3ef}
 #tools summary::-webkit-details-marker{display:none}
-#tools section{position:absolute;top:49px;width:min(305px,92vw);padding:12px;background:white;border:1px solid #ccd7ce;border-radius:16px;box-shadow:0 12px 32px #10211d30}
-#tools section button{width:100%;min-height:44px;margin:4px 0!important}
+#tools section{position:absolute;top:49px;width:min(190px,92vw);padding:6px;background:white;border:1px solid #ccd7ce;border-radius:16px;box-shadow:0 12px 32px #10211d30}
+#tools section button{width:100%;min-height:44px;padding:5px 7px;font-size:14px;margin:0;overflow-wrap:anywhere}
+#tools #offlineStatus{font-size:12px;text-align:center;line-height:1.4;border-top:1px solid #899e9344;padding:7px 0 2px}
+#tools #family{background:transparent!important;color:inherit}
+#tools #theme svg{width:19px;height:19px}
 .dark #tools summary,.dark #tools section{background:#243934;border-color:#405750}
 #tools.alert summary:after{content:'';position:absolute;right:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#ea9036}
 main>article{margin-top:10px}
@@ -88,7 +91,7 @@ followTheme()
 deviceTheme.addEventListener?.('change',followTheme)
 </script>
 
-<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><small id="offlineStatus" role="status" style="text-align:center;margin-top:8px">Preparando el acceso sin internet…</small><button style="margin:auto;padding:6px;font-size:13px" onclick="updates()">Actualizaciones · v15</button><button style="margin:6px auto;background:#285742;color:white" id=family>Nuestro hogar</button><small id=hint>Desliza para cambiar de pestaña</small><button style="margin:0 auto 12px;background:#e6eee4" onclick="importList()">Importar lista</button></section></details><nav></nav></header><script>followTheme()
+<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><button id=family>Nuestro hogar</button><button onclick="importList()">Importar lista</button><button onclick="updates()">Actualizaciones · v16</button><small id="offlineStatus" role="status">Preparando acceso sin internet…</small></section></details><nav></nav></header><script>followTheme()
 const toolsMenu=document.getElementById('tools')
 document.addEventListener('click',e=>{
  if(!toolsMenu.open)return
@@ -401,9 +404,10 @@ if(k===4&&data.some((r,j)=>j!==i&&r.k===4&&r.name.toLowerCase()===item.name.toLo
 if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
 render()
-const version=15
+const version=16
 const rootURL=new URL('./',location.href).href
 const historyNotes=[
+ [16,'Menú más estrecho y compacto.'],
  [15,'Modo claro y oscuro en el menú ☰. Desliza o toca fuera para cerrarlo.'],
  [14,'Más espacio para tus listas. Abre el menú superior izquierdo para ver Nuestro hogar, Importar lista y Actualizaciones.'],
  [13,'Modo oscuro con preferencia independiente por dispositivo.'],
