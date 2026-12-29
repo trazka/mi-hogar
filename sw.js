@@ -4,7 +4,8 @@ const meta='mi-hogar-control'
 const pointer=root+'active-cache'
 async function current(){
  const saved=await (await caches.open(meta)).match(pointer)
- return saved?await saved.text():'mi-hogar-v11'
+ if(saved)return saved.text()
+ return await caches.has('mi-hogar-v11')?'mi-hogar-v11':'mi-hogar-v12'
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(await current())
