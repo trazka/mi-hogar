@@ -5,8 +5,8 @@ const pointer=root+'active-cache'
 async function current(){
  const saved=await (await caches.open(meta)).match(pointer)
  if(saved)return saved.text()
- for(const v of [16,15,14,13,12,11])if(await caches.has('mi-hogar-v'+v))return 'mi-hogar-v'+v
- return 'mi-hogar-v16'
+ for(const v of [17,16,15,14,13,12,11])if(await caches.has('mi-hogar-v'+v))return 'mi-hogar-v'+v
+ return 'mi-hogar-v17'
 }
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(await current())
