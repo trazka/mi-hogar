@@ -98,7 +98,7 @@ followTheme()
 deviceTheme.addEventListener?.('change',followTheme)
 </script>
 
-<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><button id=family>Nuestro hogar</button><button onclick="importList()">Importar lista</button><button onclick="updates()">Actualizaciones · v17</button><small id="offlineStatus" role="status">Preparando acceso sin internet…</small></section></details><nav></nav></header><script>followTheme()
+<header><details id=tools><summary aria-label="Menú de Mi Hogar"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary><section><button id=theme onclick="toggleTheme()"></button><button id=family>Nuestro hogar</button><button onclick="importList()">Importar lista</button><button onclick="updates()">Actualizaciones · v18</button><small id="offlineStatus" role="status">Preparando acceso sin internet…</small></section></details><nav></nav></header><script>followTheme()
 const toolsMenu=document.getElementById('tools')
 document.addEventListener('click',e=>{
  if(!toolsMenu.open)return
@@ -114,7 +114,7 @@ document.addEventListener('keydown',e=>{
 })
 </script><div hidden role=status id=releaseBar style="margin:8px auto;text-align:center;padding:12px;background:#e6eee4"></div><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
 <script>
-const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v15H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v17H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v17','M5 12l5 5L20 6']
+const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v15H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v18H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v18','M5 12l5 5L20 6']
 const icon=(i,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
 const art=`<svg class="art" viewBox="0 0 600 280" aria-hidden="true">
 <defs><g id="tree"><path fill="#78966b" d="M0 0Q-44 0-25-62Q-4-139 20-76Q56 2 0 0"/><path stroke="#405f47" stroke-width="3" fill="none" d="M0 18v-89M0-22l-15-19M0-39l13-16"/></g><g id="win"><rect width="33" height="43" rx="2" fill="#395849"/><path stroke="#f9e6bd" stroke-width="3" d="M16 0v43M0 19h33"/></g></defs>
@@ -251,7 +251,7 @@ function switchSection(n){section=n;render()}
 function menu(i){
  const x=data[i]
  dlg.innerHTML=`<div class=head><h2>${esc(x.name)}</h2><button onclick="dlg.close()">✕</button></div>
- ${x.k===3?'':`<button class=link onclick="edit(${x.k},${i})">Editar</button>`}
+ ${x.k===3?`<button class=link onclick="workEntry(${i})">Editar</button>`:`<button class=link onclick="edit(${x.k},${i})">Editar</button>`}
  ${x.k===2?`<button class=link onclick="pauseTask(${i})">${x.off?'Reactivar':'Desactivar'}</button>`:''}
  ${x.k<2?`<button class=link onclick="favorite(${i})">${same(x,4)?'Quitar de habituales':'Marcar como habitual'}</button>`:''}
  <button class="link red" onclick="undoable(${i})">Eliminar</button>`
@@ -292,8 +292,41 @@ function order(i){
  if(!same(x,1))data.push({...x,id:crypto.randomUUID(),k:1})
  save('En la lista de compras')
 }
+function maintenanceOptions(){
+ dlg.innerHTML=`<div class=head><h2>Mantenimiento</h2><button aria-label="Cerrar" onclick="dlg.close()">✕</button></div>
+ <button class=link onclick="switchSection(0);edit(2)">Programar mantenimiento</button>
+ <button class=link onclick="workEntry()">Registrar trabajo realizado</button>`
+ dlg.showModal()
+}
+function workEntry(i=-1){
+ const x=data[i]||{d:date()}
+ dlg.innerHTML=`<form><div class=head><h2>${i<0?'Registrar trabajo realizado':'Editar trabajo'}</h2><button type=button aria-label="Cerrar" onclick="dlg.close()">✕</button></div>
+ <small>Se guarda en Historial sin crear un pendiente.</small>
+ <label>Trabajo realizado<input name=name required maxlength=120 placeholder="Ej. Cambio de puerta" value="${esc(x.name||'')}"></label>
+ <label>Fecha de realización<input name=d type=date required max="${date()}" value="${esc(x.d)}"></label>
+ <label>Ubicación<input name=place maxlength=80 placeholder="Ej. Entrada principal" value="${esc(x.place||'')}"></label>
+ <label>Costo en MXN (opcional)<input name=cost type=number inputmode=decimal min=0 step=0.01 value="${esc(x.cost??'')}"></label>
+ <label>Notas (opcional)<textarea style="display:block;width:100%;border-radius:10px;padding:10px;margin-top:6px;font-family:inherit" rows=3 maxlength=800 name=notes placeholder="Materiales, proveedor o garantía">${esc(x.notes||'')}</textarea></label>
+ <button class=primary>Guardar en historial</button></form>`
+ const form=dlg.querySelector('form')
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const v=Object.fromEntries(new FormData(form))
+  if(!v.name.trim())return form.elements.namedItem('name').focus()
+  const item={...x,k:3,name:v.name.trim(),place:v.place.trim()||'Hogar',d:v.d,cost:v.cost===''?null:Number(v.cost),notes:v.notes.trim()}
+  if(i<0)data.push(item);else data[i]=item
+  page=3;section=2;save('Trabajo guardado en el historial')
+  document.querySelector('[data-id="'+data.indexOf(item)+'"]')?.scrollIntoView({block:'nearest'})
+ }
+ dlg.showModal()
+ dlg.scrollTop=0
+}
 function special(x){
  const i=data.indexOf(x)
+ if(x.k===3){
+  const cost=x.cost==null?'':new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(x.cost)
+  return `<div class=row data-id="${i}"><button class=name onclick="workEntry(${i})">${esc(x.name)}<small>${esc(x.place)} · ${esc(x.d.split('-').reverse().join('/'))}${cost?' · '+cost:''}</small>${x.notes?`<small style="white-space:pre-wrap">${esc(x.notes)}</small>`:''}</button><div class=actions>${more(i)}</div></div>`
+ }
  return `<div class=row data-id="${i}"><div class=name>${esc(x.name)}<small>${x.k===4?quantity(x):esc(x.place)+' · '+x.d.split('-').reverse().join('/')}</small></div>
  <div class=actions>${x.k===4?`<button class="wide green" onclick="order(${i})" ${same(x,1)?'disabled':''}>${same(x,1)?'En lista':'+ Lista'}</button>`:''}${more(i)}</div></div>`
 }
@@ -303,9 +336,10 @@ function panel(k){
  const extra=k===1?4:section===1?2:3
  const items=!section?list(k):extra===2?data.filter(x=>x.k===2&&x.off):data.filter(x=>x.k===extra).reverse()
  const add=section&&extra===4?4:k
- return `<article><div class=head><div class="tile t${k}">${icon(k+1)}</div><h2>${titles[k]}</h2><small>${items.length}</small><button aria-label="Añadir" onclick="switchSection(${add===4?1:0});edit(${add})">${icon(6)}</button></div>
+ if(k===2&&section===2)items.sort((a,b)=>b.d.localeCompare(a.d))
+ return `<article><div class=head><div class="tile t${k}">${icon(k+1)}</div><h2>${titles[k]}</h2><small>${items.length}</small><button aria-label="Añadir" onclick="${k===2?'maintenanceOptions()':`switchSection(${add===4?1:0});edit(${add})`}">${icon(6)}</button></div>
  <div class=segments>${labels.map((l,i)=>`<button class="${section===i?'active':''}" onclick="switchSection(${i})">${l}</button>`).join('')}</div>
- ${section?`<p>${extra===4?'Guarda lo que compras a menudo y toca + Lista para volver a pedirlo.':extra===2?'Usa ⋯ para reactivar un mantenimiento.':'Aquí se registran los mantenimientos que completes a partir de ahora.'}</p>`:''}
+ ${k===2&&section===2?'<button class=link style="margin:5px 0 10px" onclick="workEntry()">＋ Registrar trabajo realizado</button>':section?`<p>${extra===4?'Guarda lo que compras a menudo y toca + Lista para volver a pedirlo.':'Usa ⋯ para reactivar un mantenimiento.'}</p>`:''}
  ${items.map(x=>x.k>2?special(x):row(x,true)).join('')||'<p>Sin registros.</p>'}</article>`
 }
 function choose(d){selected=d;render()}
@@ -411,9 +445,10 @@ if(k===4&&data.some((r,j)=>j!==i&&r.k===4&&r.name.toLowerCase()===item.name.toLo
 if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
 render()
-const version=17
+const version=18
 const rootURL=new URL('./',location.href).href
 const historyNotes=[
+ [18,'Registra trabajos realizados sin programarlos, con fecha, ubicación, costo y notas.'],
  [17,'Márgenes laterales y campos de edición adaptados al iPhone.'],
  [16,'Menú más estrecho y compacto.'],
  [15,'Modo claro y oscuro en el menú ☰. Desliza o toca fuera para cerrarlo.'],
