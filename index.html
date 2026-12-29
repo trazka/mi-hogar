@@ -22,7 +22,7 @@ input[type=checkbox]{display:inline;width:auto}
 #hint{text-align:center;font-size:12px;margin:8px auto 12px}
 dialog h2{overflow-wrap:anywhere;min-width:0}
 </style>
-<header><nav></nav></header><small id="offlineStatus" role="status" style="text-align:center;margin-top:8px">Preparando el acceso sin internet…</small><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><small id=hint>Desliza para cambiar de pestaña</small><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
+<header><nav></nav></header><small id="offlineStatus" role="status" style="text-align:center;margin-top:8px">Preparando el acceso sin internet…</small><aside id="warning" role="alert" hidden style="padding:14px;background:#fff1dc;text-align:center"></aside><small id=hint>Desliza para cambiar de pestaña</small><button style="margin:0 auto 12px;background:#e6eee4" onclick="importList()">Importar lista</button><main><article><h1>Mi Hogar</h1><p>Si la aplicación no abre, vuelve a intentarlo en Safari con JavaScript habilitado.</p><a href="./?v=2">Volver a cargar</a></article></main><dialog></dialog><div id=msg role=status></div>
 <script>
 const $=s=>document.querySelector(s),paths=['M3 11 12 3l9 8v10h-6v-7H9v7H3Z','M4 8h16v13H4zM3 3h18v5H3zM10 12h4','M2 4h3l3 12h11l3-9H6M10 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 1 1 2 0','M21 6l-5 5-3-3 5-5a6 6 0 0 0-8 8L3 18a2 2 0 0 0 3 3l7-7a6 6 0 0 0 8-8Z','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4','M5 12h14m-6-6 6 6-6 6','M4 12h16M12 4v16','M5 12l5 5L20 6']
 const icon=(i,c='')=>`<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
@@ -86,11 +86,76 @@ if(!initialized){
  for(const [group,names] of Object.entries(shopping))for(const name of names){
   const old=same({name},1)
   if(old)old.group=old.group||group
-  else if(!data.some(x=>x.k===0&&x.q&&x.name.toLowerCase()===name.split(' (')[0].toLowerCase()))data.push({k:1,name,group,q:counts[name]||1,d:''})
+  else if(!data.some(x=>x.k===0&&(x.pending||x.q)&&x.name.toLowerCase()===name.split(' (')[0].toLowerCase()))data.push({k:1,name,group,q:counts[name]||1,d:''})
  }
  for(const [name,place,offset,freq] of tasks)if(!same({name},2))data.push({name,place,k:2,d:date(offset),freq})
  persist()
 }
+const units='pieza kg g L mL taza botella bolsa paquete caja frasco envase lata barra tubo charola juego manojo garrafón cabeza sobre rollo docena par servicio'.split(' ')
+function step(x){return ({g:50,mL:100,kg:0.25,L:0.25,taza:0.25})[x.unit]||1}
+function quantity(x){
+ const u=x.unit||'pieza'
+ if(x.pending)return (x.k===0?'Por medir':'Por definir')+' · '+u
+ return (x.q===0.25&&u==='taza'?'¼':x.q)+' '+(x.q===1||['kg','g','L','mL'].includes(u)?u:u==='garrafón'?'garrafones':u==='par'?'pares':u+'s')
+}
+function unitField(x){
+ return '<label>Unidad<select name=unit>'+units.map(u=>`<option ${x.unit===u?'selected':''}>${u}</option>`).join('')+'</select></label>'
+}
+function readList(raw){
+ const rows=[],seen=new Set()
+ for(const line of raw.trim().split(/\r?\n/)){
+  if(!line.trim()||line.startsWith('Sección|'))continue
+  const [section,name,q,unit,group,...extra]=line.split('|').map(s=>s.trim())
+  const k=['Despensa','Compras','','Historial'].indexOf(section)
+  if(!name||!group||extra.length||![0,1,3].includes(k))throw Error('Revisa la fila: '+line)
+  if(k===3){
+   if(!/^\d{4}-\d\d-\d\d$/.test(q))throw Error('Fecha inválida')
+   rows.push({k,name,d:q,place:group});continue
+  }
+  const key=name.toLowerCase()
+  if(!units.includes(unit)||seen.has(key)||q&&(!Number.isFinite(+q)||+q<=0))throw Error('Revisa unidad, cantidad o duplicado: '+name)
+  seen.add(key)
+  rows.push({k,name,unit,group,place:group,min:0,q:q?+q:null,pending:!q,d:''})
+ }
+ if(![0,1].every(k=>rows.some(x=>x.k===k)))throw Error('Faltan productos de Compras o Despensa.')
+ return rows
+}
+function importList(){
+ if(temporary)return alert('Activa el almacenamiento antes de importar.')
+ dlg.innerHTML=`<div class=head><h2>Importar lista</h2><button onclick="dlg.close()">✕</button></div>
+ <p>Elige el archivo de Mi Hogar o pega su contenido. Solo se procesa en este dispositivo.</p>
+ <input id=file type=file><label>Contenido del archivo<textarea id=paste rows=3 style="display:block;width:100%"></textarea></label>
+ <p id=summary role=status></p><button class=primary id=apply disabled>Reemplazar Compras y Despensa</button>
+ <small>Se conservan habituales y mantenimientos. Guardaremos una copia local de las listas anteriores.</small>
+ ${localStorage.getItem('previousLists')?'<button class=link id=back>Recuperar listas anteriores</button>':''}`
+ dlg.showModal()
+ const preview=()=>{
+  const button=$('#apply'),summary=$('#summary')
+  button.disabled=true
+  try{
+   const rows=readList($('#paste').value)
+   summary.textContent=[1,0,3].map(k=>rows.filter(x=>x.k===k).length+' en '+(titles[k]||'Historial')).join(' · ')
+   button.disabled=false
+   button.onclick=()=>replaceLists(rows)
+  }catch(e){summary.textContent=e.message}
+ }
+ $('#paste').oninput=preview
+ $('#file').onchange=async e=>{
+  $('#apply').disabled=true
+  try{$('#paste').value=await e.target.files[0].text();preview()}catch{$('#summary').textContent='No se pudo leer el archivo. Pega el texto.'}
+ }
+ if($('#back'))$('#back').onclick=()=>replaceLists(JSON.parse(localStorage.getItem('previousLists')))
+}
+function replaceLists(rows){
+ const keep=data.filter(x=>x.k>=2)
+ const next=keep.concat(rows.filter(r=>r.k!==3||!keep.some(x=>x.k===3&&x.name===r.name&&x.d===r.d)))
+ try{
+  localStorage.setItem('previousLists',JSON.stringify(data.filter(x=>x.k<2)))
+  localStorage.setItem('hogar',JSON.stringify(next))
+ }catch{return alert('No se pudo guardar. No se cambiaron tus listas.')}
+ data=next;page=2;section=0;save('Listas actualizadas');scrollTo(0,0)
+}
+
 let section=0, selected=date(), deleted=null
 function switchSection(n){section=n;render()}
 function menu(i){
@@ -129,7 +194,7 @@ function restore(){
 function favorite(i){
  const x=data[i],old=same(x,4)
  if(old)return undoable(data.indexOf(old))
- data.push({name:x.name,k:4,d:'',q:x.k===1?x.q:1,group:x.group||''})
+ data.push({name:x.name,k:4,d:'',unit:x.unit,pending:x.pending,q:x.pending?null:x.k===1?x.q:step(x),group:x.group||''})
  save('Guardado en habituales')
 }
 function order(i){
@@ -139,7 +204,7 @@ function order(i){
 }
 function special(x){
  const i=data.indexOf(x)
- return `<div class=row data-id="${i}"><div class=name>${esc(x.name)}<small>${x.k===4?'Cantidad · '+x.q:esc(x.place)+' · '+x.d.split('-').reverse().join('/')}</small></div>
+ return `<div class=row data-id="${i}"><div class=name>${esc(x.name)}<small>${x.k===4?quantity(x):esc(x.place)+' · '+x.d.split('-').reverse().join('/')}</small></div>
  <div class=actions>${x.k===4?`<button class="wide green" onclick="order(${i})" ${same(x,1)?'disabled':''}>${same(x,1)?'En lista':'+ Lista'}</button>`:''}${more(i)}</div></div>`
 }
 function more(i){return `<button aria-label="Opciones de ${esc(data[i].name)}" class=more onclick="menu(${i})">⋯</button>`}
@@ -199,25 +264,40 @@ document.addEventListener('click',e=>{
 let page=0,timer
 function save(message){deleted=null;persist();dlg.close();render();clearTimeout(timer);$('#msg').textContent=temporary?'Cambio temporal':message;timer=setTimeout(()=>$('#msg').textContent='',2400)}
 function go(p){section=0;page=p;render();scrollTo(0,0)}
-function list(k){return data.filter(x=>!x.off&&(k===3?x.d&&(x.k===2||(x.k===0&&x.q)):x.k===k)).sort((a,b)=>(a.d||'z').localeCompare(b.d||'z'))}
+function list(k){return data.filter(x=>!x.off&&(k===3?x.d&&(x.k===2||(x.k===0&&(x.pending||x.q))):x.k===k)).sort((a,b)=>(a.d||'z').localeCompare(b.d||'z'))}
 function row(x,full){let i=data.indexOf(x),delta=(Date.parse(x.d)-Date.parse(date()))/86400000
 let tag=x.d? `<span class="tag ${delta<=0?'red':delta>5?'green':''}">${delta<0?'Vencido':delta===0?'Hoy':delta===1?'Mañana':delta<=7?'En '+delta+' días':x.d.slice(5).split('-').reverse().join('/')}</span>`:''
-let info=[x.q+' uds. · '+esc(x.place),(x.group?esc(x.group)+' · ':'')+'Comprar '+x.q+' ud'+(x.q===1?'':'s')+'.',esc(x.place)][x.k]
-return `<div class=row data-id="${i}">${x.k===1?`<button class=check aria-label="Marcar comprado" onclick="done(${i})"></button>`:''}<button class=name onclick="edit(${x.k},${i})">${esc(x.name)}<small>${info}${full&&x.d?' · '+x.d.split('-').reverse().join('/') :''}</small></button><div class=actions>${full&&x.k===0?`<button aria-label="Consumir" ${!x.q?'disabled':''} onclick="change(${i},-1)">−</button><b>${x.q}</b><button aria-label="Reponer" onclick="change(${i},1)">+</button>`:x.k===1?`<span>× ${x.q}</span>`:tag}${full&&x.k===2&&!x.off?`<button title="Completar" onclick="done(${i})">${icon(7)}</button>`:''}${more(i)}</div></div>`}
+let info=[quantity(x)+' · '+esc(x.place),(x.group?esc(x.group)+' · ':'')+quantity(x),esc(x.place)][x.k]
+return `<div class=row data-id="${i}">${x.k===1?`<button class=check aria-label="Marcar comprado" onclick="done(${i})"></button>`:''}<button class=name onclick="edit(${x.k},${i})">${esc(x.name)}<small>${info}${full&&x.d?' · '+x.d.split('-').reverse().join('/') :''}</small></button><div class=actions>${full&&x.k===0?`<button aria-label="Consumir" ${!x.q&&!x.pending?'disabled':''} onclick="change(${i},-1)">−</button><b>${x.pending?'?':x.q}</b><button aria-label="Reponer" onclick="change(${i},1)">+</button>`:x.k===1?``:tag}${full&&x.k===2&&!x.off?`<button title="Completar" onclick="done(${i})">${icon(7)}</button>`:''}${more(i)}</div></div>`}
 function card(k){let a=list(k);return `<article><div class=head><div class="tile t${k}">${icon(k+1)}</div><h2>${titles[k]||'Calendario'}</h2><small>${a.length}</small><button aria-label="Añadir" onclick="edit(${k})">${icon(6)}</button></div>${a.length?a.slice(0,page?a.length:3).map(x=>row(x,page)).join(''):'<p>Sin elementos pendientes.</p>'}${page?'':`<button class=link onclick="go(${k+1})">Ver ${['despensa','lista','mantenimientos'][k]} ${icon(5)}</button>`}</article>`}
 function render(){
 $('nav').innerHTML='<img class=logo src="./hogar-check.png" alt="">'+'<strong>Mi Hogar</strong>'+tabs.map((s,i)=>`<button class="${page===i?'active':''}" onclick="go(${i})">${icon(i)}${s}</button>`).join('')
-$('main').innerHTML=(page===4?calendar():page>=2?panel(page-1):page?card(page-1):`<section class=hero>${art}<div class=intro><small class=date>Mazatlán · ${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Mi hogar</h1><p>${list(0).filter(x=>x.q&&x.d&&x.d<=date(5)).length} productos por revisar · ${list(1).length} compras pendientes</p><button class=primary onclick="edit(3)">${icon(6)} Añadir</button></div></section><div class=grid>${[0,1,2].map(card).join('')}</div>`)+(data.some(x=>x.demo)?'<footer><button onclick="if(confirm(\'¿Eliminar los registros de ejemplo, incluidos los editados?\')){const snapshot=JSON.stringify(data);data=data.filter(x=>!x.demo);showUndo(snapshot,\'Ejemplos eliminados\')}">Eliminar datos de ejemplo</button></footer>':'')}
+$('main').innerHTML=(page===4?calendar():page>=2?panel(page-1):page?card(page-1):`<section class=hero>${art}<div class=intro><small class=date>Mazatlán · ${new Date().toLocaleDateString('es',{weekday:'long',day:'numeric',month:'long'})}</small><h1>Mi hogar</h1><p>${list(0).filter(x=>(x.q||x.pending)&&x.d&&x.d<=date(5)).length} productos por revisar · ${list(1).length} compras pendientes</p><button class=primary onclick="edit(3)">${icon(6)} Añadir</button></div></section><div class=grid>${[0,1,2].map(card).join('')}</div>`)+(data.some(x=>x.demo)?'<footer><button onclick="if(confirm(\'¿Eliminar los registros de ejemplo, incluidos los editados?\')){const snapshot=JSON.stringify(data);data=data.filter(x=>!x.demo);showUndo(snapshot,\'Ejemplos eliminados\')}">Eliminar datos de ejemplo</button></footer>':'')}
 function same(x,k){return data.find(y=>y.k===k&&y.name.toLowerCase()===x.name.toLowerCase())}
-function low(x){if(x.k===0&&x.auto!==false&&x.q<=x.min&&!same(x,1)){data.push({k:1,name:x.name,q:x.min+1-x.q,d:'',demo:x.demo});return true}}
-function change(i,n){let x=data[i];x.q+=n;save(n<0&&low(x)?'Añadido a compras':'Cantidad actualizada')}
-function done(i){let x=data[i];if(x.k===1){let y=same(x,0);if(y){if(!x.demo)delete y.demo;y.q+=x.q}else data.push({...x,k:0,min:0,place:'Despensa'});data.splice(i,1);save('Compra incorporada a la despensa')}else{const snapshot=JSON.stringify(data);data.push({...x,k:3,d:date()});if(x.freq)x.d=date(x.freq);else data.splice(i,1);showUndo(snapshot,'Realizado')}}
+function low(x){if(x.k===0&&!x.pending&&x.auto!==false&&x.q<=x.min&&!same(x,1)){data.push({k:1,name:x.name,unit:x.unit,place:x.place,group:x.group,q:+(x.min+step(x)-x.q).toFixed(3),d:'',demo:x.demo});return true}}
+function change(i,n){let x=data[i]
+if(x.pending){
+ if(n<0&&confirm('¿Se agotó '+x.name+'? Se marcará en cero.')){x.pending=false;x.q=0}
+ else return edit(0,i)
+}else x.q=Math.max(0,+(x.q+n*step(x)).toFixed(3))
+save(n<0&&low(x)?'Añadido a compras':'Cantidad actualizada')}
+function done(i){let x=data[i];if(x.k===1){let y=same(x,0)
+if(y&&(y.unit||'pieza')!==(x.unit||'pieza'))return alert('Usa la misma unidad que en Despensa: '+(y.unit||'pieza'))
+if(x.pending||y?.pending){
+ const value=prompt((y?.pending?'Total en despensa después de comprar':'Cantidad comprada')+' ('+(x.unit||'pieza')+')')
+ if(value===null)return
+ const n=Number(value.replace(',','.'))
+ if(!Number.isFinite(n)||n<=0)return alert('Indica una cantidad positiva.')
+ x.q=n;x.pending=false
+ if(y?.pending){y.pending=false;y.q=0}
+}
+if(y){if(!x.demo)delete y.demo;y.q=+(y.q+x.q).toFixed(3)}else data.push({...x,k:0,min:0,place:x.place||'Despensa'});data.splice(i,1);save('Compra incorporada a la despensa')}else{const snapshot=JSON.stringify(data);data.push({...x,k:3,d:date()});if(x.freq)x.d=date(x.freq);else data.splice(i,1);showUndo(snapshot,'Realizado')}}
 function edit(k,i=-1){
 if(k===3){dlg.innerHTML='<div class=head><h2>Añadir</h2><button onclick="dlg.close()">✕</button></div>'+['Producto a la despensa','Artículo a la lista','Mantenimiento'].map((s,j)=>`<button class=link onclick="edit(${j})">${icon(j+1)}${s}</button>`).join('');dlg.showModal();return}
 let x=data[i]||{name:'',place:k?'':'Despensa',d:page===4?selected:k===2?date():'',q:1,min:0,freq:30}
-function field(key,label,type='text',extra='required'){return `<label>${label}<input name="${key}" type="${type}" value="${esc(x[key])}" ${extra}></label>`}
-dlg.innerHTML=`<form><div class=head><h2>${titles[k]||'Producto habitual'}</h2><button type=button onclick="dlg.close()">✕</button></div>${field('name','Nombre')}${k!==1&&k!==4?field('place','Ubicación'):''}${k!==2?field('q','Cantidad (unidades)','number','required min='+(k?1:0)):''}${!k?field('min','Mínimo para añadir a compras','number','required min=0'):''}${k!==1&&k!==4?field('d',k?'Próxima fecha':'Caducidad opcional','date',k?'required':''):''}${k===2?field('freq','Repetir cada cuántos días (0 para una sola vez)','number','required min=0 max=36500'):''}${k===0?`<label><input type=checkbox name=auto ${x.auto===false?'':'checked'}> Reponer automáticamente al llegar al mínimo</label>`:''}<button class=primary>Guardar</button>${i>=0?`<button type=button onclick="undoable(${i})">Eliminar</button>`:''}</form>`
-$('form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));v.name=v.name.trim();if(!v.name)return;for(let key of ['q','min','freq'])if(key in v)v[key]=Number(v[key]);let item={...x,...v,demo:false,k,d:v.d||''};if(k===0)item.auto=!!v.auto
+function field(key,label,type='text',extra='required'){return `<label>${label}<input name="${key}" type="${type}" value="${esc(x[key]??'')}" ${extra}></label>`}
+dlg.innerHTML=`<form><div class=head><h2>${titles[k]||'Producto habitual'}</h2><button type=button onclick="dlg.close()">✕</button></div>${field('name','Nombre')}${k!==1&&k!==4?field('place','Ubicación'):''}${k!==2?unitField(x)+field('q',x.pending?'Cantidad (vacío si no la sabes)':'Cantidad','number',(x.pending?'':'required ')+'step=0.001 min='+(k?0.001:0)):''}${!k?field('min','Mínimo para añadir a compras','number','required min=0 step=0.001'):''}${k!==1&&k!==4?field('d',k?'Próxima fecha':'Caducidad opcional','date',k?'required':''):''}${k===2?field('freq','Repetir cada cuántos días (0 para una sola vez)','number','required min=0 max=36500'):''}${k===0?`<label><input type=checkbox name=auto ${x.auto===false?'':'checked'}> Reponer automáticamente al llegar al mínimo</label>`:''}<button class=primary>Guardar</button>${i>=0?`<button type=button onclick="undoable(${i})">Eliminar</button>`:''}</form>`
+$('form').onsubmit=e=>{e.preventDefault();let v=Object.fromEntries(new FormData(e.target));v.name=v.name.trim();if(!v.name)return;if(k!==2)v.pending=v.q==='';for(let key of ['q','min','freq'])if(key in v)v[key]=Number(v[key]);if(v.pending)v.q=null;let item={...x,...v,demo:false,k,d:v.d||''};if(k===0)item.auto=!!v.auto
 if(k===4&&data.some((r,j)=>j!==i&&r.k===4&&r.name.toLowerCase()===item.name.toLowerCase()))return alert('Ya está en habituales')
 if(i<0)data.push(item);else data[i]=item;save(low(item)?'Añadido a compras':'Guardado')}
 dlg.showModal()}
@@ -227,7 +307,7 @@ async function offlineStatus(){
  try{
   await navigator.serviceWorker.register('./sw.js')
   await navigator.serviceWorker.ready
-  const cache=await caches.open('mi-hogar-v6')
+  const cache=await caches.open('mi-hogar-v7')
   if(!await cache.match(new URL('./',location.href).href))throw Error()
   status.textContent='✓ Disponible sin internet'
  }catch{
