@@ -1,5 +1,5 @@
 const root = self.registration.scope
-const nameKey = 'mi-hogar-v8'
+const nameKey = 'mi-hogar-v10'
 const assets = ['','family.js','manifest.webmanifest','hogar-check.png','small.png','icon.png'].map(path=>root+path)
 self.addEventListener('install', event => event.waitUntil((async()=>{
   const cache = await caches.open(nameKey)
